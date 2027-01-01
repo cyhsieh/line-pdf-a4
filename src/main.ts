@@ -254,9 +254,12 @@ async function processPasteZoneImages(): Promise<void> {
   }
 }
 
-function yyyymmdd(d = new Date()): string {
+function timestamp(d = new Date()): string {
   const p = (n: number) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}`;
+  return (
+    `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}` +
+    `-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`
+  );
 }
 
 function safeFileName(name: string): string {
@@ -280,7 +283,7 @@ async function generate(): Promise<void> {
     setProgress(true, '排版 A4 頁面…', 0.85);
     const fontBytes = await loadFontBytes();
     setProgress(true, '產生 PDF…', 0.92);
-    const baseName = `LINE對話_A4好讀版_${yyyymmdd()}`;
+    const baseName = `LINE對話_A4好讀版_${timestamp()}`;
     const title = `${baseName}.pdf`;
     const { bytes, pages } = await buildPdf(processed.slices, fontBytes, title);
     setProgress(true, '完成', 1);
