@@ -2,7 +2,7 @@ import { defineConfig, type Plugin } from 'vite';
 
 const CSP =
   "default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; " +
-  "font-src 'self'; connect-src 'self'; script-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'";
+  "font-src 'self'; connect-src 'self' blob: data:; script-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'";
 
 function cspPlugin(): Plugin {
   return {

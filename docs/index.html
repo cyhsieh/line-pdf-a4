@@ -1,15 +1,15 @@
 <!doctype html>
 <html lang="zh-Hant">
   <head>
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'; script-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self' blob: data:; script-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#06c755" />
     <meta name="description" content="把 LINE 長截圖整理成 A4 雙欄好讀版 PDF。全部在瀏覽器內完成，圖片不會上傳。" />
     <title>LINE 長截圖 → A4 好讀版 PDF</title>
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
-    <script type="module" crossorigin src="./assets/index-BnRYe-p0.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-DERHZhR0.css">
+    <script type="module" crossorigin src="./assets/index-CZF3yX2a.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-BwmAYiNN.css">
   </head>
   <body>
     <header class="site-header">
@@ -63,6 +63,20 @@
         </div>
 
         <div id="error" class="error" role="alert" hidden></div>
+
+        <div id="pasteFallback" class="paste-fallback" hidden>
+          <p class="paste-fallback-title">還是貼不上？改用「長按貼上」</p>
+          <p class="hint">在下方框框內<b>長按</b>，再點系統選單的「貼上」。貼上後會自動加入上面的清單。</p>
+          <div
+            id="pasteZone"
+            class="paste-zone"
+            contenteditable="true"
+            role="textbox"
+            aria-label="長按貼上截圖"
+            inputmode="none"
+            data-placeholder="長按這裡 → 貼上"
+          ></div>
+        </div>
       </section>
 
       <section id="result" class="card result" hidden aria-live="polite">

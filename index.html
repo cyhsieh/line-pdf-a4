@@ -60,6 +60,20 @@
         </div>
 
         <div id="error" class="error" role="alert" hidden></div>
+
+        <div id="pasteFallback" class="paste-fallback" hidden>
+          <p class="paste-fallback-title">還是貼不上？改用「長按貼上」</p>
+          <p class="hint">在下方框框內<b>長按</b>，再點系統選單的「貼上」。貼上後會自動加入上面的清單。</p>
+          <div
+            id="pasteZone"
+            class="paste-zone"
+            contenteditable="true"
+            role="textbox"
+            aria-label="長按貼上截圖"
+            inputmode="none"
+            data-placeholder="長按這裡 → 貼上"
+          ></div>
+        </div>
       </section>
 
       <section id="result" class="card result" hidden aria-live="polite">
