@@ -141,6 +141,28 @@ main {
   font-size: 0.9rem;
 }
 
+.drop-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.btn.secondary {
+  background: #fff;
+  border-color: #bfe8d0;
+  color: #047a37;
+}
+
+.btn.secondary:hover {
+  background: var(--green-soft);
+}
+
+.hint.subtle {
+  font-size: 0.8rem;
+  color: #7b8794;
+}
+
 .hint {
   margin: 0;
   color: var(--muted);

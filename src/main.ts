@@ -23,6 +23,8 @@ const fileList = $<HTMLOListElement>('fileList');
 const countBadge = $<HTMLSpanElement>('countBadge');
 const clearBtn = $<HTMLButtonElement>('clearBtn');
 const addMoreBtn = $<HTMLButtonElement>('addMoreBtn');
+const pasteBtn = $<HTMLButtonElement>('pasteBtn');
+const pasteBtn2 = $<HTMLButtonElement>('pasteBtn2');
 const goBtn = $<HTMLButtonElement>('goBtn');
 const progress = $<HTMLDivElement>('progress');
 const progressText = $<HTMLSpanElement>('progressText');
@@ -178,6 +180,50 @@ function clearAll(): void {
   renderList();
 }
 
+async function pasteFromClipboard(): Promise<void> {
+  if (busy) return;
+  const clipboard = navigator.clipboard;
+  if (!clipboard || typeof clipboard.read !== 'function') {
+    showError('這個瀏覽器不支援「貼上截圖」，請改用「選擇截圖（可多選）」從相簿選取。');
+    return;
+  }
+  try {
+    const clipboardItems = await clipboard.read();
+    const files: File[] = [];
+    for (const item of clipboardItems) {
+      const imageTypes = item.types.filter((t) => t.startsWith('image/'));
+      if (imageTypes.length === 0) continue;
+      const preferred = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'].find((t) =>
+        imageTypes.includes(t),
+      );
+      const type = preferred ?? imageTypes[0];
+      try {
+        const blob = await item.getType(type);
+        const ext = type.split('/')[1]?.replace('jpeg', 'jpg') || 'png';
+        const n = files.length + 1;
+        const name = n === 1 ? `貼上的截圖.${ext}` : `貼上的截圖-${n}.${ext}`;
+        files.push(new File([blob], name, { type }));
+      } catch {
+        // Skip representations that cannot be read.
+      }
+    }
+    if (files.length === 0) {
+      showError(
+        '剪貼簿裡沒有圖片。請先到相簿長按截圖 →「複製」，再按「貼上截圖」；或直接用「選擇截圖（可多選）」。',
+      );
+      return;
+    }
+    addFiles(files);
+  } catch (err) {
+    const name = err instanceof DOMException ? err.name : '';
+    if (name === 'NotAllowedError') {
+      showError('沒有取得貼上權限。請在瀏覽器跳出的提示按「允許貼上」，或改用「選擇截圖（可多選）」。');
+    } else {
+      showError('無法讀取剪貼簿，請改用「選擇截圖（可多選）」從相簿選取。');
+    }
+  }
+}
+
 function yyyymmdd(d = new Date()): string {
   const p = (n: number) => String(n).padStart(2, '0');
   return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}`;
@@ -253,6 +299,12 @@ clearBtn.addEventListener('click', clearAll);
 addMoreBtn.addEventListener('click', () => {
   if (!busy) fileInput.click();
 });
+const supportsClipboardRead =
+  typeof navigator.clipboard?.read === 'function' && typeof ClipboardItem === 'function';
+for (const btn of [pasteBtn, pasteBtn2]) {
+  btn.hidden = !supportsClipboardRead;
+  btn.addEventListener('click', () => void pasteFromClipboard());
+}
 goBtn.addEventListener('click', () => void generate());
 againBtn.addEventListener('click', () => {
   if (busy) return;
@@ -263,7 +315,7 @@ againBtn.addEventListener('click', () => {
 drop.addEventListener('click', (ev) => {
   if (busy) return;
   const target = ev.target as HTMLElement;
-  if (target.closest('label')) return;
+  if (target.closest('label, button, input')) return;
   fileInput.click();
 });
 drop.addEventListener('keydown', (ev) => {

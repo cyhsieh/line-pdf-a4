@@ -25,9 +25,13 @@
           </div>
           <p class="drop-title">把 LINE 截圖拖到這裡</p>
           <p class="drop-or">或</p>
-          <label class="btn primary" for="fileInput">選擇截圖（可多選）</label>
+          <div class="drop-actions">
+            <label class="btn primary" for="fileInput">選擇截圖（可多選）</label>
+            <button id="pasteBtn" class="btn secondary" type="button" hidden>貼上截圖</button>
+          </div>
           <input id="fileInput" type="file" accept="image/*" multiple hidden />
-          <p class="hint">手機可從相簿選取。也可直接貼上（Ctrl／⌘ + V）。<br />截圖依選擇順序排列，可在下方調整順序。</p>
+          <p class="hint">手機可從相簿選取；也可先到相簿長按截圖「複製」，再按「貼上截圖」。<br />電腦可拖放檔案，或直接按 Ctrl／⌘ + V 貼上。</p>
+          <p class="hint subtle">iPhone 按「貼上截圖」後若出現「貼上」小提示，請點一下允許。</p>
         </div>
 
         <div id="listArea" hidden>
@@ -37,7 +41,8 @@
           </div>
           <div class="list-tools">
             <button id="addMoreBtn" class="btn ghost small" type="button">＋ 再加截圖</button>
-            <span class="hint">也可直接拖檔到頁面或貼上（Ctrl／⌘ + V）</span>
+            <button id="pasteBtn2" class="btn ghost small" type="button" hidden>貼上截圖</button>
+            <span class="hint">可再加圖、拖檔，或複製圖片後按「貼上截圖」</span>
           </div>
           <ol id="fileList" class="file-list"></ol>
           <div class="actions">
@@ -64,7 +69,7 @@
         <div class="result-body">
           <h2>PDF 已產生</h2>
           <p id="resultMeta" class="meta"></p>
-          <p class="hint">下載按鈕若沒有自動開啟，請按下方按鈕儲存。檔案只會保存在你的裝置。</p>
+          <p class="hint">下載按鈕若沒有自動開啟，請按下方按鈕儲存（iPhone 會存到「檔案」App）。檔案只會保存在你的裝置。</p>
           <div class="result-actions">
             <a id="downloadLink" class="btn primary" download>下載 PDF</a>
             <button id="againBtn" class="btn ghost" type="button">再處理其他截圖</button>
