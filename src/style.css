@@ -516,6 +516,40 @@ summary:focus-visible,
   text-align: center;
 }
 
+.site-footer p {
+  margin: 0;
+}
+
+.footer-link {
+  margin-top: 10px !important;
+}
+
+.footer-link a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: #3c4855;
+  font-size: 0.84rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color 0.15s, color 0.15s, background 0.15s;
+}
+
+.footer-link a:hover {
+  border-color: #aab8c5;
+  color: var(--ink);
+  background: #f7fafc;
+}
+
+.footer-link a:focus-visible {
+  outline: 3px solid rgba(6, 199, 85, 0.35);
+  outline-offset: 2px;
+}
+
 @media (max-width: 520px) {
   .wrap {
     width: min(760px, calc(100% - 24px));
