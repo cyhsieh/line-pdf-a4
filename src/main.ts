@@ -23,16 +23,14 @@ const fileList = $<HTMLOListElement>('fileList');
 const countBadge = $<HTMLSpanElement>('countBadge');
 const clearBtn = $<HTMLButtonElement>('clearBtn');
 const addMoreBtn = $<HTMLButtonElement>('addMoreBtn');
-const pasteBtn = $<HTMLButtonElement>('pasteBtn');
-const pasteBtn2 = $<HTMLButtonElement>('pasteBtn2');
 const goBtn = $<HTMLButtonElement>('goBtn');
 const progress = $<HTMLDivElement>('progress');
 const progressText = $<HTMLSpanElement>('progressText');
 const progressPct = $<HTMLSpanElement>('progressPct');
 const progressBar = $<HTMLDivElement>('progressBar');
 const errorBox = $<HTMLDivElement>('error');
-const pasteFallback = $<HTMLDivElement>('pasteFallback');
 const pasteZone = $<HTMLDivElement>('pasteZone');
+const pasteZoneHint = $<HTMLParagraphElement>('pasteZoneHint');
 const result = $<HTMLElement>('result');
 const resultMeta = $<HTMLParagraphElement>('resultMeta');
 const downloadLink = $<HTMLAnchorElement>('downloadLink');
@@ -221,101 +219,10 @@ async function blobFromDataUrlOrBlobUrl(src: string): Promise<Blob | null> {
   }
 }
 
-function revealPasteFallback(): void {
-  pasteFallback.hidden = false;
-}
-
 function acceptPastedFiles(files: File[]): void {
   pasteZone.innerHTML = '';
   showError(null);
-  pasteFallback.hidden = true;
   addFiles(files);
-}
-
-async function pasteFromClipboard(): Promise<void> {
-  if (busy) return;
-  const clipboard = navigator.clipboard;
-  if (!clipboard || typeof clipboard.read !== 'function') {
-    showError('這個瀏覽器不支援「貼上截圖」，請改用「選擇截圖（可多選）」從相簿選取。');
-    revealPasteFallback();
-    return;
-  }
-  try {
-    const clipboardItems = await clipboard.read();
-    const files: File[] = [];
-    const foundTypes: string[] = [];
-    const notes: string[] = [];
-
-    for (const item of clipboardItems) {
-      foundTypes.push(...item.types);
-      const imageTypes = item.types.filter((t) => t.startsWith('image/'));
-      if (imageTypes.length > 0) {
-        const preferred = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'].find((t) =>
-          imageTypes.includes(t),
-        );
-        const type = preferred ?? imageTypes[0];
-        try {
-          const blob = await item.getType(type);
-          if (blob.size > 0) files.push(makePastedFile(blob, files.length + 1, type));
-        } catch {
-          notes.push(`${type} 讀取失敗`);
-        }
-      }
-      if (files.length === 0 && item.types.includes('text/html')) {
-        try {
-          const html = await (await item.getType('text/html')).text();
-          const doc = new DOMParser().parseFromString(html, 'text/html');
-          for (const img of Array.from(doc.querySelectorAll('img'))) {
-            const src = img.getAttribute('src') || '';
-            const blob = await blobFromDataUrlOrBlobUrl(src);
-            if (blob) files.push(makePastedFile(blob, files.length + 1));
-            else if (src && !src.startsWith('data:')) notes.push('圖片是外部連結，無法讀取');
-          }
-        } catch {
-          notes.push('text/html 讀取失敗');
-        }
-      }
-      if (files.length === 0) {
-        for (const t of ['text/uri-list', 'text/plain']) {
-          if (!item.types.includes(t)) continue;
-          try {
-            const text = (await (await item.getType(t)).text()).trim();
-            for (const token of text.split(/\s+/)) {
-              if (/^data:image\//i.test(token)) {
-                const blob = await blobFromDataUrlOrBlobUrl(token);
-                if (blob) files.push(makePastedFile(blob, files.length + 1));
-              }
-            }
-          } catch {
-            /* ignore */
-          }
-        }
-      }
-    }
-
-    if (files.length > 0) {
-      acceptPastedFiles(files);
-      return;
-    }
-
-    const uniqueTypes = Array.from(new Set(foundTypes));
-    let detail = '';
-    if (clipboardItems.length === 0) detail = '剪貼簿目前是空的';
-    else if (uniqueTypes.length > 0) detail = `讀到的格式：${uniqueTypes.join('、')}`;
-    if (notes.length > 0) detail += `${detail ? '；' : ''}${Array.from(new Set(notes)).join('；')}`;
-    showError(
-      `剪貼簿裡沒有可讀取的圖片${detail ? `（${detail}）` : ''}。請確認已從相簿長按截圖「複製」，或改用下方「長按貼上」。`,
-    );
-    revealPasteFallback();
-  } catch (err) {
-    const name = err instanceof DOMException ? err.name : '';
-    if (name === 'NotAllowedError') {
-      showError('沒有取得貼上權限。請在瀏覽器跳出的提示按「允許貼上」，或改用下方「長按貼上」／「選擇截圖（可多選）」。');
-    } else {
-      showError('無法讀取剪貼簿，請改用下方「長按貼上」或「選擇截圖（可多選）」。');
-    }
-    revealPasteFallback();
-  }
 }
 
 let processingPasteZone = false;
@@ -323,7 +230,14 @@ let processingPasteZone = false;
 async function processPasteZoneImages(): Promise<void> {
   if (processingPasteZone) return;
   const imgs = Array.from(pasteZone.querySelectorAll('img'));
-  if (imgs.length === 0) return;
+  if (imgs.length === 0) {
+    const text = (pasteZone.textContent || '').trim();
+    if (text) {
+      pasteZone.innerHTML = '';
+      showError('貼上的內容不是圖片。請到相簿長按截圖 →「複製」，再長按上方框框 →「貼上」。');
+    }
+    return;
+  }
   processingPasteZone = true;
   try {
     const files: File[] = [];
@@ -334,7 +248,7 @@ async function processPasteZoneImages(): Promise<void> {
     }
     pasteZone.innerHTML = '';
     if (files.length > 0) acceptPastedFiles(files);
-    else showError('無法讀取長按貼上的圖片，請改用「選擇截圖（可多選）」從相簿選取。');
+    else showError('無法讀取貼上的圖片，請改用「選擇截圖（可多選）」從相簿選取。');
   } finally {
     processingPasteZone = false;
   }
@@ -415,12 +329,19 @@ clearBtn.addEventListener('click', clearAll);
 addMoreBtn.addEventListener('click', () => {
   if (!busy) fileInput.click();
 });
-const supportsClipboardRead =
-  typeof navigator.clipboard?.read === 'function' && typeof ClipboardItem === 'function';
-for (const btn of [pasteBtn, pasteBtn2]) {
-  btn.hidden = !supportsClipboardRead;
-  btn.addEventListener('click', () => void pasteFromClipboard());
+
+const coarsePointer =
+  typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches;
+if (coarsePointer) {
+  pasteZone.dataset.placeholder = '長按這裡 → 貼上';
+  pasteZoneHint.textContent =
+    '手機：先到相簿長按截圖「複製」，再長按上方框框 → 點「貼上」。';
+} else {
+  pasteZone.dataset.placeholder = '點這裡，按 Ctrl／⌘ + V 貼上';
+  pasteZoneHint.textContent =
+    '電腦：點框框後按 Ctrl／⌘ + V；手機：複製截圖後長按框框貼上。';
 }
+
 goBtn.addEventListener('click', () => void generate());
 againBtn.addEventListener('click', () => {
   if (busy) return;
@@ -478,7 +399,7 @@ document.addEventListener('paste', (ev) => {
   }
 });
 
-// iOS Safari fallback: long-press in this editable box and choose the system "Paste" action.
+// Paste target: on iPhone/iPad long-press to use the system "Paste" action;
 // WebKit sometimes only exposes pasted images after insertion as <img src="data:...">.
 pasteZone.addEventListener('paste', (ev) => {
   if (busy) return;

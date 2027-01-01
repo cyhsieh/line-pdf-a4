@@ -27,11 +27,9 @@
           <p class="drop-or">或</p>
           <div class="drop-actions">
             <label class="btn primary" for="fileInput">選擇截圖（可多選）</label>
-            <button id="pasteBtn" class="btn secondary" type="button" hidden>貼上截圖</button>
           </div>
           <input id="fileInput" type="file" accept="image/*" multiple hidden />
-          <p class="hint">手機可從相簿選取；也可先到相簿長按截圖「複製」，再按「貼上截圖」。<br />電腦可拖放檔案，或直接按 Ctrl／⌘ + V 貼上。</p>
-          <p class="hint subtle">iPhone 按「貼上截圖」後若出現「貼上」小提示，請點一下允許。</p>
+          <p class="hint">手機可從相簿選取；或複製截圖後，在下方長按框框貼上。<br />電腦可拖放檔案，或直接按 Ctrl／⌘ + V 貼上。</p>
         </div>
 
         <div id="listArea" hidden>
@@ -41,14 +39,27 @@
           </div>
           <div class="list-tools">
             <button id="addMoreBtn" class="btn ghost small" type="button">＋ 再加截圖</button>
-            <button id="pasteBtn2" class="btn ghost small" type="button" hidden>貼上截圖</button>
-            <span class="hint">可再加圖、拖檔，或複製圖片後按「貼上截圖」</span>
+            <span class="hint">可再加圖、拖檔，或複製圖片後在下方長按貼上</span>
           </div>
           <ol id="fileList" class="file-list"></ol>
           <div class="actions">
             <button id="clearBtn" class="btn ghost" type="button">清除全部</button>
             <button id="goBtn" class="btn primary big" type="button">產生 A4 PDF</button>
           </div>
+        </div>
+
+        <div id="pastePanel" class="paste-panel">
+          <p class="paste-panel-title">或直接貼上截圖</p>
+          <div
+            id="pasteZone"
+            class="paste-zone"
+            contenteditable="true"
+            role="textbox"
+            aria-label="長按或按快捷鍵貼上截圖"
+            inputmode="none"
+            data-placeholder="長按這裡 → 貼上"
+          ></div>
+          <p id="pasteZoneHint" class="hint subtle">手機：先到相簿長按截圖「複製」，再長按上方框框 → 點「貼上」。<br />電腦：點框框後按 Ctrl／⌘ + V。</p>
         </div>
 
         <div id="progress" class="progress" hidden aria-live="polite">
@@ -60,20 +71,6 @@
         </div>
 
         <div id="error" class="error" role="alert" hidden></div>
-
-        <div id="pasteFallback" class="paste-fallback" hidden>
-          <p class="paste-fallback-title">還是貼不上？改用「長按貼上」</p>
-          <p class="hint">在下方框框內<b>長按</b>，再點系統選單的「貼上」。貼上後會自動加入上面的清單。</p>
-          <div
-            id="pasteZone"
-            class="paste-zone"
-            contenteditable="true"
-            role="textbox"
-            aria-label="長按貼上截圖"
-            inputmode="none"
-            data-placeholder="長按這裡 → 貼上"
-          ></div>
-        </div>
       </section>
 
       <section id="result" class="card result" hidden aria-live="polite">
