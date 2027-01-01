@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'; script-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#06c755" />
+    <meta name="description" content="把 LINE 長截圖整理成 A4 雙欄好讀版 PDF。全部在瀏覽器內完成，圖片不會上傳。" />
+    <title>LINE 長截圖 → A4 好讀版 PDF</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <script type="module" crossorigin src="./assets/index-Dcdr1H8j.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CvdOIrHp.css">
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="wrap">
+        <h1>LINE 長截圖 <span aria-hidden="true">→</span> A4 好讀版 PDF</h1>
+        <p class="tagline">把對話截圖切片、排成 A4 雙欄，方便閱讀與列印。</p>
+        <p class="privacy"><span class="dot" aria-hidden="true"></span> 所有處理都在你的瀏覽器內完成，圖片不會上傳、也不會被儲存。</p>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <section class="card">
+        <div id="drop" class="drop" tabindex="0" role="button" aria-label="選擇或拖放截圖">
+          <div class="drop-icon" aria-hidden="true">
+            <svg viewBox="0 0 48 48" width="44" height="44"><rect x="8" y="5" width="32" height="38" rx="5" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M15 16h18M15 23h18M15 30h11" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+          </div>
+          <p class="drop-title">把 LINE 截圖拖到這裡</p>
+          <p class="drop-or">或</p>
+          <label class="btn primary" for="fileInput">選擇截圖（可多選）</label>
+          <input id="fileInput" type="file" accept="image/*" multiple hidden />
+          <p class="hint">手機可從相簿選取。也可直接貼上（Ctrl／⌘ + V）。<br />截圖依選擇順序排列，可在下方調整順序。</p>
+        </div>
+
+        <div id="listArea" hidden>
+          <div class="list-head">
+            <h2>已選截圖 <span id="countBadge" class="badge">0</span></h2>
+            <p class="hint">依序排在前面者，PDF 會先出現；可用箭頭調整。</p>
+          </div>
+          <div class="list-tools">
+            <button id="addMoreBtn" class="btn ghost small" type="button">＋ 再加截圖</button>
+            <span class="hint">也可直接拖檔到頁面或貼上（Ctrl／⌘ + V）</span>
+          </div>
+          <ol id="fileList" class="file-list"></ol>
+          <div class="actions">
+            <button id="clearBtn" class="btn ghost" type="button">清除全部</button>
+            <button id="goBtn" class="btn primary big" type="button">產生 A4 PDF</button>
+          </div>
+        </div>
+
+        <div id="progress" class="progress" hidden aria-live="polite">
+          <div class="progress-head">
+            <span id="progressText">準備中…</span>
+            <span id="progressPct">0%</span>
+          </div>
+          <div class="bar"><div id="progressBar" class="bar-fill"></div></div>
+        </div>
+
+        <div id="error" class="error" role="alert" hidden></div>
+      </section>
+
+      <section id="result" class="card result" hidden aria-live="polite">
+        <div class="result-icon" aria-hidden="true">
+          <svg viewBox="0 0 48 48" width="40" height="40"><circle cx="24" cy="24" r="21" fill="#e7f9ee"/><path d="M14 24.5l6.5 6.5L34 17.5" fill="none" stroke="#06a94a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="result-body">
+          <h2>PDF 已產生</h2>
+          <p id="resultMeta" class="meta"></p>
+          <p class="hint">下載按鈕若沒有自動開啟，請按下方按鈕儲存。檔案只會保存在你的裝置。</p>
+          <div class="result-actions">
+            <a id="downloadLink" class="btn primary" download>下載 PDF</a>
+            <button id="againBtn" class="btn ghost" type="button">再處理其他截圖</button>
+          </div>
+        </div>
+      </section>
+
+      <details class="card notes">
+        <summary>這個工具怎麼排版？</summary>
+        <ul>
+          <li>每張長截圖依原圖寬度切成多片（相鄰切片重疊 120px），下刀點盡量落在空白背景，避免文字被切斷。</li>
+          <li>每頁 A4 左右並排 2 片，由左至右、再翻下一頁閱讀；每片左上標示頁欄與圖號。</li>
+          <li>圖片維持原寬不縮放，A4 每頁下方有頁碼與閱讀順序提示。</li>
+          <li>與 <code>line-summary-pdf</code> skill 相同的排版邏輯，改成純瀏覽器版本。</li>
+        </ul>
+      </details>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">純前端工具 · 不上傳、不儲存 · 建議使用新版 Chrome／Safari／Edge</div>
+    </footer>
+
+  </body>
+</html>
